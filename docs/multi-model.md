@@ -129,6 +129,9 @@ The D785 could join with its own `models/` folder.
 | D815 | not applicable: DSP Group DVF99, ARM926, Linux 3.4 | not used; `media_daemon` links `libasound` directly |
 
 The D815 is a different SoC family, so it cannot share the BCM11107 DT or
-drivers. Its stock audio path is already plain ALSA, which is why it needs no
-halaudio/amxr replacement. A D375/D785 binary run on the D815 in a chroot can
-still use `libhalaudio.so`; it falls back to the first usable ALSA PCM.
+drivers. Its device tree (`rootfs/stock/D815-10.1.226.16/boot/dvf99-snomD815.dtb`)
+is `dspg,dvf99-evb` / `dspg,dvf99`, an ARM926EJ-S running Linux 3.4.112, with a
+`dspg,dvf9a-alsa` audio node. Its stock audio path is already plain ALSA,
+which is why it needs no halaudio/amxr replacement. A D375/D785 binary run on
+the D815 in a chroot can still use `libhalaudio.so`; it falls back to the
+first usable ALSA PCM.
