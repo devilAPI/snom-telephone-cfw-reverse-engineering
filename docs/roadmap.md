@@ -88,6 +88,10 @@ aren't listed.
 
 ### System and dev
 
+- [ ] **Linux 6.18 LTS kernel** (L): replace Linux 2.6.27.47. QEMU bring-up
+      (boot, real rootfs, LCD, keypad) is done; the phone needs NAND/UMI, ESW,
+      audio and a kernel that fits the 4 MB partition. See
+      [kernel-6.18.md](kernel-6.18.md).
 - [ ] **OTA update from the panel** (M): upload a signed .bin in the panel, so
       the web-page POST trick from
       [backport-guide.md](backport-guide.md) isn't needed.

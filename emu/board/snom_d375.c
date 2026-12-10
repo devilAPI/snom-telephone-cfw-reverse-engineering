@@ -66,11 +66,19 @@
 #define MM_INTC0        0x80200000
 #define MM_INTC1        0x80201000
 
+/* Emulator-only virtio transports for the root disk, network and sound. */
+#define MM_VIRTIO0      0x30f00000
+#define MM_VIRTIO1      0x30f01000
+#define MM_VIRTIO2      0x30f02000
+
 /* Interrupts, numbered per controller */
 #define INTC0_TIMER0    22
 #define INTC1_UARTB     12
 #define INTC1_UARTA     14
 #define INTC1_KEYC      16
+#define INTC1_VIRTIO2   11
+#define INTC1_VIRTIO1   13
+#define INTC1_VIRTIO0   15
 
 #define CHIPC_SOFT_RESET1 0x80
 
@@ -1517,6 +1525,18 @@ static void snom_d375_init(MachineState *machine)
     sysbus_create_simple(TYPE_SNOM_LCD, MM_CLCD, NULL);
     sysbus_create_simple(TYPE_SNOM_KEYPAD, MM_KEYC,
                          qdev_get_gpio_in(intc1, INTC1_KEYC));
+
+    /*
+     * Mainline virtio transports, mapped over the io30 stub with a higher
+     * priority.  They let the emulator provide a root disk and an Ethernet
+     * interface without modelling the phone's UMI NAND and ESW switch.
+     */
+    sysbus_create_simple("virtio-mmio", MM_VIRTIO0,
+                         qdev_get_gpio_in(intc1, INTC1_VIRTIO0));
+    sysbus_create_simple("virtio-mmio", MM_VIRTIO1,
+                         qdev_get_gpio_in(intc1, INTC1_VIRTIO1));
+    sysbus_create_simple("virtio-mmio", MM_VIRTIO2,
+                         qdev_get_gpio_in(intc1, INTC1_VIRTIO2));
 
     pl011_create(MM_UARTA, qdev_get_gpio_in(intc1, INTC1_UARTA),
                  serial_hd(0));

@@ -4,7 +4,7 @@
 |---|---|---|
 | OpenSSH | 8.1p1 | 10.2p1 |
 | OpenSSL | 1.1.1g | 1.1.1w |
-| htop | None | 3.3.0 |
+| htop | None | 3.5.3 |
 
 ```sh
 tools/build/build-ssh.sh       # output in out/ssh/

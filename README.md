@@ -58,6 +58,7 @@ original app stays in the image. See [backport-guide](docs/backport-guide.md).
 
 **Development**
 - QEMU machines for the D375 and D815 that boot the real firmware images, registered in virt-manager ([qemu](docs/qemu.md))
+- Linux 6.18 LTS kernel port for the D375, booting the real CFW rootfs in QEMU ([kernel-6.18](docs/kernel-6.18.md))
 - One CFW tree that builds for several models (started) ([multi-model](docs/multi-model.md))
 - Signed D375 dev images built by GitHub Actions ([ci-releases](docs/ci-releases.md))
 
@@ -101,9 +102,13 @@ src/                 our code
   remote/            screen capture and key injection
   native/            small C helpers: bindmount, fb24shim (+ keymap.h), rtcap
   host/              linux-tel-wrapper (tel: links on a Linux PC)
+kernel/
+  patches/           Linux 6.18 platform patch (mach-snom, DTS, LCD, keypad)
+  configs/           snom_d375_defconfig
 tools/
   fw/                unpack, build, sign and diff firmware images (start: build-custom-firmware.sh)
   build/             docker + musl cross-builds of the phone binaries, output in out/
+  kernel/            fetch, build and boot the 6.18 LTS kernel
   qemu/              QEMU machines, NAND images, virt-manager VMs
   device/            scripts that talk to a phone: speaker, intercom, D815 app trials, web password, VPN
   backport/          staging the D815 phone app for the D375
@@ -128,6 +133,7 @@ emu/                 QEMU board models (board/), D815 overlay, VM disks
 backups/             dumps pulled from phones
 vpn/                 OpenVPN server and phone tarball for the first root
 third_party/gpl/     snom's GPL source tarball
+dropins/             separate ABI/driver replacement repos (git submodules)
 docs/                documentation (start here)
 .github/workflows/   CI: signed D375 dev images as GitHub pre-releases
 ```
@@ -159,6 +165,8 @@ docs/                documentation (start here)
 23. [docs/ssh-update.md](docs/ssh-update.md): newer OpenSSH, OpenSSL and htop
 24. [docs/qemu.md](docs/qemu.md), [docs/multi-model.md](docs/multi-model.md): the emulator and the multi-model codebase
 25. [docs/idle-screen.md](docs/idle-screen.md): idle-screen widget findings
+26. [docs/kernel-6.18.md](docs/kernel-6.18.md): porting the D375 from Linux 2.6.27 to 6.18 LTS (QEMU bring-up, driver milestones, executable update plan)
+27. [docs/re/README.md](docs/re/README.md): reverse engineering of the closed 2.6.27 modules (ESW, halaudio, amxr, APM/I2S), with register maps, ABIs and [open replacements](src/audio/amxr/README.md)
 
 ## Quick start
 

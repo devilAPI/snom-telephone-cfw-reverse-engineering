@@ -1,2 +1,10 @@
 __pycache__/
 .claude/worktrees/
+.work/
+out/kernel/
+src/audio/amxr/*.o
+src/audio/amxr/test_amxr
+src/audio/apm/*.o
+src/audio/apm/test_apm
+src/net/esw/*.o
+src/net/esw/test_esw

@@ -99,10 +99,49 @@ read from the disassembly.
 | LCD | 480x272 BGRX scanout from UPBASE |
 | Keypad | Full matrix |
 | RNG | Real random data; `rngd` needs it or `sshd` blocks on `/dev/random` |
+| Virtio | Three `virtio-mmio` transports at `0x30f00000`, `0x30f01000` and `0x30f02000`, for the 6.18 emulator's root disk, NIC and sound card. They moved from `0x3060_0000` because the 6.18 APM audio driver now claims that block. The stock 2.6.27 kernel ignores them |
 | Everything else | `snom-iostub`: reads return the last write |
 
 To see what the stub is being asked for, add `-d unimp -D file` to QEMU. The first
 access to each address is logged.
+
+### Virtio for the 6.18 kernel
+
+The 6.18 port (`docs/kernel-6.18.md`) uses two mainline virtio-mmio transports
+instead of the proprietary UMI NAND and ESW switch. They are mapped over the
+`io30` stub with a higher priority and are not part of the phone hardware.
+
+```sh
+tools/kernel/mkdisk.sh .work/fwrootfs .work/fwrootfs.ext4 384M
+tools/kernel/run-kernel.sh --disk .work/fwrootfs.ext4 --net --headless
+```
+
+`--net` uses the same `192.0.2.0/24` user network and host forwards as the stock
+emulator (SSH 12222, CFW panel 18080, web UI 18081). `--disk` boots
+`/dev/vda`; without it the kernel runs from an initramfs.
+
+For generic emulator audio, attach `virtio-sound-device` to the third
+transport and use QEMU's `wav` backend:
+
+```sh
+qemu-system-arm ... \
+  -global virtio-mmio.force-legacy=false \
+  -device virtio-sound-device,audiodev=snd0 \
+  -audiodev wav,id=snd0,path=sound.wav
+```
+
+The guest sees an ALSA card; `tinyplay` works. This is not the phone's
+`halaudio`/`amxr` DSP, which remains a closed vendor driver.
+
+To boot the new kernel from the emulated NAND instead of virtio:
+
+```sh
+qemu-system-arm ... \
+  -drive if=mtd,format=raw,file=nand.img \
+  -append "console=ttyAMA0,115200n8 root=/dev/mtdblock7 rw rootfstype=jffs2 mtdparts=bcm_umi-nand:..."
+```
+
+`tools/qemu/qemu-mkflash.py` builds `nand.img` from a rootfs tarball.
 
 ## D375: what differs from a real phone
 

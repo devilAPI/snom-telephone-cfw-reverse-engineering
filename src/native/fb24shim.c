@@ -43,6 +43,7 @@ static int (*real_open)(const char *, int, ...);
 static int (*real_ioctl)(int, unsigned long, ...);
 static ssize_t (*real_read)(int, void *, size_t);
 static void *(*real_mmap)(void *, size_t, int, int, int, off_t);
+static int (*real_munmap)(void *, size_t);
 
 static void resolve(void)
 {
@@ -51,6 +52,7 @@ static void resolve(void)
         real_ioctl = dlsym(RTLD_NEXT, "ioctl");
         real_read = dlsym(RTLD_NEXT, "read");
         real_mmap = dlsym(RTLD_NEXT, "mmap");
+        real_munmap = dlsym(RTLD_NEXT, "munmap");
     }
 }
 
@@ -493,6 +495,21 @@ int ioctl(int fd, unsigned long req, ...)
         f->smem_len = (uint32_t)(width * SRC_BYTES * vheight);
     }
     return ret;
+}
+
+/*
+ * The D815 fbApp helper unmaps the visible part of the mapping it got from
+ * mmap() when it exits, while our copier thread is still reading the shadow.
+ * Keep the shadow alive for the life of the process; the kernel reclaims it on
+ * exit.  Everything else is passed through.
+ */
+int munmap(void *addr, size_t len)
+{
+    resolve();
+    if (shadow && (uint8_t *)addr >= shadow &&
+        (uint8_t *)addr < shadow + shadow_len)
+        return 0;
+    return real_munmap(addr, len);
 }
 
 void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off)
