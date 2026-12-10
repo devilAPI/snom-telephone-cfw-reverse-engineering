@@ -1,0 +1,6 @@
+[submodule "dropins/snom-hal-libs"]
+	path = dropins/snom-hal-libs
+	url = https://github.com/devilAPI/snom-hal-libs.git
+[submodule "dropins/snom-kernel-drivers"]
+	path = dropins/snom-kernel-drivers
+	url = https://github.com/devilAPI/snom-kernel-drivers.git
