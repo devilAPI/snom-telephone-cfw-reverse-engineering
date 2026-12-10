@@ -12,9 +12,11 @@ submodules of the firmware repository.
 
 **Implementation status (2026-12-10):** the 6.18 tree now has in-tree
 drivers built from these notes — `arch/arm/mach-snom/dma.c` plus
-`csp/dmacHw*`, `snom-esw.c` and `snom-audio.c` (patch `0002`). In QEMU,
-`tinyplay` plays through the APM codec (`rc=0`) and the ESW netdev obtains a
-DHCP lease. Real-hardware validation is the remaining step. See
+`csp/dmacHw*`, `snom-esw.c` and `snom-audio.c` (patch `0002`). Patch `0003`
+adds the D385 and D785 machines and the generic `snom,bcm11107-*`
+compatibles. In QEMU, the D375, D385 and D785 device trees boot; `tinyplay`
+plays through the APM codec (`rc=0`) and the ESW netdev obtains a DHCP lease.
+Real-hardware validation is the remaining step. See
 [porting-plan.md](porting-plan.md).
 
 Start here, then read:

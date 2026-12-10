@@ -4,13 +4,16 @@
 #   tools/kernel/build-kernel.sh [--clean] [--no-docker]
 #
 # Downloads the pinned stable tarball once into .work/kernel-build, applies
-# kernel/patches/, and writes the images to out/kernel/<version>/:
+# the patches from dropins/snom-kernel-drivers (or kernel/patches/), and
+# writes the images to out/kernel/<version>/:
 #
 #   Image                 raw kernel at 0x00208000
 #   zImage                self-decompressing kernel (for the final boot image)
 #   uImage                uncompressed uImage for the QEMU snom-d375 machine
 #   snom-d375.dtb         256 MB phone memory map
 #   snom-d375-512m.dtb    emulator map, for unpacking the full rootfs in RAM
+#   snom-d385.dtb
+#   snom-d785.dtb
 #   config, System.map
 #
 # KVER can override the version, for example KVER=6.18.67.
@@ -35,7 +38,7 @@ for arg in "$@"; do
     case "$arg" in
     --clean) CLEAN=1 ;;
     --no-docker) DOCKER=0 ;;
-    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -58,16 +61,21 @@ if [ ! -d "$SRC" ]; then
     tar -xJf "$WORK/linux-$KVER.tar.xz" -C "$WORK"
 fi
 
-# 2) Apply the platform patch once.
-if ! grep -q 'mach-snom' "$SRC/arch/arm/Kconfig"; then
-    echo "[kernel] applying $PATCH"
-    (cd "$SRC" && patch -p1 --forward < "$PATCH")
+# 2) Apply the platform and driver patches once.
+APPLY=$ROOT/dropins/snom-kernel-drivers/tools/apply.sh
+if [ -x "$APPLY" ]; then
+    echo "[kernel] applying patches from dropins/snom-kernel-drivers"
+    "$APPLY" "$SRC" >/dev/null
+else
+    echo "[kernel] driver submodule missing; applying kernel/patches"
+    for p in "$ROOT"/kernel/patches/*.patch; do
+        if patch -p1 -d "$SRC" --dry-run --forward < "$p" >/dev/null 2>&1; then
+            echo "[kernel] applying $(basename "$p")"
+            patch -p1 -d "$SRC" --forward < "$p"
+        fi
+    done
+    install -m 644 "$DEFCONFIG" "$SRC/arch/arm/configs/snom_d375_defconfig"
 fi
-if ! grep -q 'bcm11107-dma' "$SRC/arch/arm/boot/dts/snom/snom-d375.dts"; then
-    echo "[kernel] applying $PATCH2"
-    (cd "$SRC" && patch -p1 --forward < "$PATCH2")
-fi
-install -m 644 "$DEFCONFIG" "$SRC/arch/arm/configs/snom_d375_defconfig"
 
 # 3) Build.
 build() {
@@ -93,6 +101,8 @@ fi
 install -m 644 "$SRC/arch/arm/boot/Image" "$OUT/Image"
 install -m 644 "$SRC/arch/arm/boot/zImage" "$OUT/zImage"
 install -m 644 "$SRC/arch/arm/boot/dts/snom/snom-d375.dtb" "$OUT/snom-d375.dtb"
+install -m 644 "$SRC/arch/arm/boot/dts/snom/snom-d385.dtb" "$OUT/snom-d385.dtb"
+install -m 644 "$SRC/arch/arm/boot/dts/snom/snom-d785.dtb" "$OUT/snom-d785.dtb"
 install -m 644 "$SRC/.config" "$OUT/config"
 install -m 644 "$SRC/System.map" "$OUT/System.map"
 cp "$OUT/snom-d375.dtb" "$OUT/snom-d375-512m.dtb"

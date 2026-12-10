@@ -118,3 +118,17 @@ can serve both. A small `lib/` layer covers the differences:
 
 The D385 first needs its `firmware1.pub`, which has to be read from a D385 phone.
 The D785 could join with its own `models/` folder.
+
+## Kernel and drop-in library coverage (6.18)
+
+| Model | Kernel drivers (`snom-kernel-drivers`) | `libhalaudio` / `libamxr` (`snom-hal-libs`) |
+|---|---|---|
+| D375 | full: APM audio, ESW, NAND, keypad, LCD | tested in QEMU |
+| D385 | same BCM11107 board; machine entry and `snom-d385.dtb` | same stock ABI |
+| D785 | APM audio and ESW; ST7586S/SPI main panel still open | stock libs are byte-identical to the D375; tested in QEMU |
+| D815 | not applicable: DSP Group DVF99, ARM926, Linux 3.4 | not used; `media_daemon` links `libasound` directly |
+
+The D815 is a different SoC family, so it cannot share the BCM11107 DT or
+drivers. Its stock audio path is already plain ALSA, which is why it needs no
+halaudio/amxr replacement. A D375/D785 binary run on the D815 in a chroot can
+still use `libhalaudio.so`; it falls back to the first usable ALSA PCM.

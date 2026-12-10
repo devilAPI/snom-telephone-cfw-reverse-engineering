@@ -8,6 +8,23 @@ The 6.18 port lives in `kernel/` and `tools/kernel/`. It does not change the
 stock firmware images or the 2.6.27 boot path. The phone is off, so everything
 below was tested in the `snom-d375` QEMU machine only.
 
+## Model coverage
+
+The same tree now describes three BCM11107 phones. The platform patch is
+`0001`, the DMA/APM/ESW patch is `0002`, and `0003` adds the D385 and D785
+machines, their DTBs and generic `snom,bcm11107-*` compatibles.
+
+| Model | Status |
+|---|---|
+| D375 | reference; APM audio and ESW verified in QEMU |
+| D385 | same board design as the D375; machine entry and `snom-d385.dtb` |
+| D785 | APM audio and ESW verified in QEMU; its main panel is an ST7586S over SPI and still needs its own driver |
+| D815 | not applicable: DSP Group DVF99 (ARM926), Linux 3.4 and plain ALSA |
+
+The stock `libhalaudio.so` / `libamxr.so` are byte-identical on the D375 and
+D785, so the drop-in libraries from `dropins/snom-hal-libs` serve both. The
+D815 never uses them; its `media_daemon` links `libasound` directly.
+
 ## Why 6.18 and what it changes
 
 | | stock D375 | this plan |
@@ -210,12 +227,14 @@ also work on 2.6.27.
 `kernel/patches/0001-ARM-add-Snom-D375-BCM11107-platform.patch` adds:
 
 - `arch/arm/mach-snom/`: `ARCH_SNOM`, DT-only machine descriptors whose names
-  are exactly `snomD375` / `snomD385`. The stock `rcS` reads
+  are exactly `snomD375`, `snomD385` and `snomD785`. The stock `rcS` reads
   `/proc/cpuinfo` `Hardware` to select the phone type, so this string is part
   of the ABI.
 - `arch/arm/boot/dts/snom/snom-d375.dts`: memory at `0x00200000`
   (`PHYS_OFFSET` 2 MB, like the stock kernel), three `arm,pl190-vic`
   controllers, one SP804 timer pair, two PL011 UARTs, the LCD and keypad.
+  `snom-d385.dts` and `snom-d785.dts` are the same board description with
+  their own model/compatible strings.
 - `drivers/video/fbdev/snom-lcd.c`: the BCM CLCD scanout register at
   `0x30500000 + 0x10`, 480x272 BGRX, DMA buffer, mmap.
 - `drivers/input/keyboard/snom-keypad.c`: the 5x18 active-low matrix at
