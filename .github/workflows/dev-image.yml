@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Signing key
         env:
@@ -40,6 +40,7 @@ jobs:
           # The fakeroot db is keyed by local inode numbers and means nothing here;
           # without it the build packs everything as root:root (exact for this tree).
           rm -f rootfs/d375/.fakeroot
+          mkdir -p emu/backport
           ./tools/fw/build-custom-firmware.sh
           rm -rf keys/custom-d375
           cd firmware/custom
